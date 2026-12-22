@@ -29,12 +29,12 @@ const css = `
 .fd__chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
 .fd__chips button{border:1px solid rgba(0,0,0,.15);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;font:13px var(--font-text);cursor:pointer;min-height:36px}
 .fd__form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(0,0,0,.08)}
-.fd__form input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:#fff;font:16px var(--font-text)}
+.fd__form input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #767676;background:#fff;font:16px var(--font-text)}
 .fd__form button{border:0;border-radius:12px;padding:0 16px;background:var(--p-accent);color:var(--p-accent-ink);font:500 14px var(--font-text);cursor:pointer;min-height:44px}
 .fd__chips[hidden]{display:none}
 .fd__send{flex-shrink:0;align-self:flex-start;background:var(--p-accent);color:var(--p-accent-ink);text-decoration:none;border-radius:999px;padding:10px 16px;font:500 14px var(--font-text)}
-.fd-tease{position:fixed;right:20px;bottom:80px;z-index:60;max-width:260px;background:#fff;color:#1d1b1f;padding:12px 14px;border-radius:14px 14px 4px 14px;box-shadow:0 12px 30px rgba(0,0,0,.18);font:14px/1.4 var(--font-text);cursor:pointer;opacity:0;transform:translateY(6px);transition:.35s}
-.fd-tease.on{opacity:1;transform:none}
+.fd-tease{border:0;text-align:left;visibility:hidden;position:fixed;right:20px;bottom:80px;z-index:60;max-width:260px;background:#fff;color:#1d1b1f;padding:12px 14px;border-radius:14px 14px 4px 14px;box-shadow:0 12px 30px rgba(0,0,0,.18);font:14px/1.4 var(--font-text);cursor:pointer;opacity:0;transform:translateY(6px);transition:.35s}
+.fd-tease.on{visibility:visible;opacity:1;transform:none}
 .fd-tease b{display:block;font-weight:600;margin-bottom:2px}
 .fd__owner{flex-shrink:0;align-self:stretch;border:1px solid rgba(0,0,0,.12);border-radius:14px;background:#fff;color:#1d1b1f;font:13px/1.45 var(--font-text);overflow:hidden}
 .fd__owner header{background:#1d1b1f;color:#f6f3ee;padding:8px 12px;font-size:12px;letter-spacing:.02em}
@@ -49,11 +49,11 @@ const css = `
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
 const btn = el('button', 'fd-btn'); btn.type = 'button'; btn.append(el('i'), document.createTextNode('Ask '+C.short+', 24/7'));
-btn.setAttribute('aria-label', 'Open the '+C.short+' front desk chat');
+btn.setAttribute('aria-expanded', 'false');
 const box = el('section', 'fd'); box.setAttribute('aria-label', C.short+' front desk chat');
 const head = el('div', 'fd__head'); const lg = el('img'); lg.src = C.logo || ''; if (!C.logo) lg.style.display = 'none'; lg.alt = '';
 const ht = el('div'); ht.append(el('b', '', C.short+' front desk'), el('small', '', 'Answers in seconds, any hour'));
-const x = el('button', 'fd__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close chat');
+const x = el('button', 'fd__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close chat'); x.replaceChildren(Object.assign(el('span', '', '×'), { ariaHidden: 'true' }));
 head.append(lg, ht, x);
 const log = el('div', 'fd__log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
 const chips = el('div', 'fd__chips');
@@ -61,12 +61,12 @@ const form = el('form', 'fd__form'); const inp = el('input'); inp.placeholder = 
 const send = el('button', '', 'Send'); send.type = 'submit'; form.append(inp, send);
 box.append(head, log, chips, form); document.body.append(btn, box);
 
-const tease = el('div', 'fd-tease'); tease.setAttribute('role','button'); tease.tabIndex = 0;
+const tease = el('button', 'fd-tease'); tease.type = 'button';
 tease.append(el('b', '', C.short + ' front desk'), document.createTextNode(C.tease || 'Questions about a treatment, or want to book? I answer any hour, even after closing.'));
 document.body.append(tease);
 setTimeout(() => { if (!box.classList.contains('is-open')) tease.classList.add('on'); }, 2500);
 tease.onclick = () => { tease.remove(); toggle(true); };
-if (C.autoOpen !== false && window.innerWidth >= 900) setTimeout(() => { if (!box.classList.contains('is-open')) { tease.remove(); toggle(true); } }, 1800);
+if (C.autoOpen !== false && window.innerWidth >= 900) setTimeout(() => { if (!box.classList.contains('is-open')) { tease.remove(); toggle(true, false); } }, 1800);
 const history = [];
 const say = (text, who) => { const m = el('div', 'fd__m fd__m--' + who, text); log.append(m); log.scrollTop = log.scrollHeight; return m; };
 say(C.hello, 'bot');
@@ -149,7 +149,8 @@ async function ask(q) {
   history.push({ role: 'assistant', content: answer });
 }
 form.addEventListener('submit', e => { e.preventDefault(); ask(inp.value); });
-const toggle = open => { box.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); if (open) inp.focus(); };
+const toggle = (open, moveFocus = true) => { box.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); if (moveFocus) (open ? inp : btn).focus(); };
+box.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
 btn.onclick = () => toggle(!box.classList.contains('is-open')); x.onclick = () => toggle(false);
 document.querySelectorAll('[data-open-fd]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); tease.remove(); toggle(true); }));
 }
