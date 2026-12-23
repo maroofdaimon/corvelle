@@ -14,7 +14,8 @@
      endpoint  where enquiries are posted, e.g. https://formsubmit.co/ajax/<your address>
      privacy   link to the site's privacy policy (optional)
      openOnLoad  true = the chat is already open when the page loads
-     demo      true = nothing is sent anywhere; the chat shows what the owner would receive */
+     demo      true = nothing is sent anywhere; the chat shows what the owner would receive,
+               and the button and chat sit above our host's corner badge */
 (() => {
   const C = window.CORVELLE_CHAT;
   if (!C || document.getElementById('cvc-root')) return;
@@ -35,8 +36,8 @@
 :host{all:initial}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input{font:inherit}
-.open{position:fixed;right:16px;bottom:16px;z-index:2147483000;min-height:52px;padding:0 20px;border:2px solid #fff;border-radius:26px;background:var(--c);color:var(--i);font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
-.box{position:fixed;right:16px;bottom:16px;z-index:2147483001;width:min(380px,calc(100vw - 32px));height:min(580px,calc(100dvh - 32px));display:none;flex-direction:column;background:#fff;color:#1b1b1b;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.open{position:fixed;right:16px;bottom:${C.demo ? 72 : 16}px;z-index:2147483000;min-height:52px;padding:0 20px;border:2px solid #fff;border-radius:26px;background:var(--c);color:var(--i);font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.box{position:fixed;right:16px;bottom:${C.demo ? 72 : 16}px;z-index:2147483001;width:min(380px,calc(100vw - 32px));height:min(580px,calc(100dvh - ${C.demo ? 88 : 32}px));display:none;flex-direction:column;background:#fff;color:#1b1b1b;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.32)}
 .box.on{display:flex}
 .head{display:flex;align-items:center;gap:8px;padding:12px 8px 12px 16px;background:var(--c);color:var(--i)}
 .head b{flex:1;font-size:16px;line-height:1.3}
